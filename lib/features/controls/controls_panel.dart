@@ -8,9 +8,12 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:logging/logging.dart';
 
 import '../../core/theme.dart';
 import '../../core/utils.dart';
+
+final _log = Logger('ControlsPanel');
 
 /// Left sidebar panel containing the D-Pad and action buttons.
 class ControlsPanel extends StatelessWidget {
@@ -151,7 +154,7 @@ class _DPad extends StatelessWidget {
   /// Placeholder: In production, this would send a WebSocket
   /// command to the robot's motor controller.
   void _onDPad(String direction) {
-    debugPrint('[CONTROLS] D-Pad pressed: $direction');
+    _log.info('D-Pad pressed: $direction');
   }
 }
 
@@ -259,7 +262,7 @@ class _ActionButton extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => debugPrint('[ACTION] ${def.label} pressed'),
+        onTap: () => _log.info('Action ${def.label.replaceAll('\n', ' ')} pressed'),
         splashColor: def.color.withAlpha(40),
         child: Container(
           decoration: BoxDecoration(
