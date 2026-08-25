@@ -11,7 +11,7 @@ library;
 /// ----- Network / Stream URLs -----
 /// MJPEG camera stream endpoint — change this to match the
 /// robot's on-board camera server address.
-const String kCameraStreamUrl = 'http://192.168.0.181:81/stream';
+const String kCameraStreamUrl = 'https://192.168.0.181:81/stream';
 
 /// ----- Colour Hex Values (used by AppTheme) -----
 const int kBackgroundHex = 0xFF0F172A; // Deep charcoal
