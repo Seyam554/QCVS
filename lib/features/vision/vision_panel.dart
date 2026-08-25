@@ -26,155 +26,41 @@ import 'vision_providers.dart';
 /// The stream URL is pulled from [cameraStreamUrlProvider] which
 /// defaults to [kCameraStreamUrl] but can be changed by the user
 /// at runtime via the input bar.
-class VisionPanel extends ConsumerWidget {
+class VisionPanel extends StatelessWidget {
   const VisionPanel({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final yoloEnabled = ref.watch(yoloOverlayProvider);
-    final streamUrl = ref.watch(cameraStreamUrlProvider);
-
+  Widget build(BuildContext context) {
     return GlassPanel(
       padding: EdgeInsets.zero,
       child: Column(
-        children: [
+        children: const [
           // ---- Main feed area ----
           Expanded(
             child: Stack(
               children: [
                 // ---- MJPEG Stream (platform-aware) ----
                 Positioned.fill(
-                  child: ClipRRect(
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(16),
-                    ),
-                    child: MjpegView(
-                      key: ValueKey(streamUrl), // reconnect on URL change
-                      streamUrl: streamUrl,
-                    ),
-                  ),
+                  child: _MjpegStreamViewer(),
                 ),
 
                 // ---- Scan-line overlay for futuristic effect ----
                 Positioned.fill(
-                  child: IgnorePointer(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(16),
-                        ),
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            AppColors.primary.withAlpha(10),
-                            Colors.transparent,
-                            AppColors.primary.withAlpha(10),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+                  child: _ScanLineOverlay(),
                 ),
 
                 // ---- Top-left stream label ----
                 Positioned(
                   top: 12,
                   left: 16,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: Colors.black54,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                        color: AppColors.primary.withAlpha(60),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: AppColors.alertRed,
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.alertRed.withAlpha(150),
-                                blurRadius: 6,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'LIVE FEED',
-                          style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: AppColors.textPrimary,
-                                    letterSpacing: 2,
-                                    fontSize: 10,
-                                  ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  child: _LiveFeedLabel(),
                 ),
 
                 // ---- YOLO Toggle (top-right) ----
                 Positioned(
                   top: 12,
                   right: 16,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.black54,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: yoloEnabled
-                            ? AppColors.alertGreen.withAlpha(100)
-                            : AppColors.primary.withAlpha(40),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.center_focus_strong_outlined,
-                          size: 14,
-                          color: yoloEnabled
-                              ? AppColors.alertGreen
-                              : AppColors.textSecondary,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'YOLOv8n AI',
-                          style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: yoloEnabled
-                                        ? AppColors.alertGreen
-                                        : AppColors.textSecondary,
-                                    letterSpacing: 1.5,
-                                    fontSize: 10,
-                                  ),
-                        ),
-                        const SizedBox(width: 8),
-                        SizedBox(
-                          height: 20,
-                          child: Switch(
-                            value: yoloEnabled,
-                            onChanged: (_) =>
-                                ref.read(yoloOverlayProvider.notifier).toggle(),
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  child: _YoloToggle(),
                 ),
               ],
             ),
@@ -182,6 +68,152 @@ class VisionPanel extends ConsumerWidget {
 
           // ---- Bottom: Camera URL Input Bar ----
           _CameraUrlBar(),
+        ],
+      ),
+    );
+  }
+}
+
+class _MjpegStreamViewer extends ConsumerWidget {
+  const _MjpegStreamViewer();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final streamUrl = ref.watch(cameraStreamUrlProvider);
+
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(16),
+      ),
+      child: MjpegView(
+        key: ValueKey(streamUrl), // reconnect on URL change
+        streamUrl: streamUrl,
+      ),
+    );
+  }
+}
+
+class _ScanLineOverlay extends StatelessWidget {
+  const _ScanLineOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(16),
+          ),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              AppColors.primary.withAlpha(10),
+              Colors.transparent,
+              AppColors.primary.withAlpha(10),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LiveFeedLabel extends StatelessWidget {
+  const _LiveFeedLabel();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.black54,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: AppColors.primary.withAlpha(60),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.alertRed,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.alertRed.withAlpha(150),
+                  blurRadius: 6,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            'LIVE FEED',
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: AppColors.textPrimary,
+                  letterSpacing: 2,
+                  fontSize: 10,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _YoloToggle extends ConsumerWidget {
+  const _YoloToggle();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final yoloEnabled = ref.watch(yoloOverlayProvider);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.black54,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: yoloEnabled
+              ? AppColors.alertGreen.withAlpha(100)
+              : AppColors.primary.withAlpha(40),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.center_focus_strong_outlined,
+            size: 14,
+            color: yoloEnabled
+                ? AppColors.alertGreen
+                : AppColors.textSecondary,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            'YOLOv8n AI',
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: yoloEnabled
+                      ? AppColors.alertGreen
+                      : AppColors.textSecondary,
+                  letterSpacing: 1.5,
+                  fontSize: 10,
+                ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            height: 20,
+            child: Switch(
+              value: yoloEnabled,
+              onChanged: (_) =>
+                  ref.read(yoloOverlayProvider.notifier).toggle(),
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+          ),
         ],
       ),
     );
@@ -200,6 +232,8 @@ class VisionPanel extends ConsumerWidget {
 /// is updated in the provider, which triggers a reconnect via
 /// the [ValueKey] on the MJPEG widget.
 class _CameraUrlBar extends ConsumerStatefulWidget {
+  const _CameraUrlBar();
+
   @override
   ConsumerState<_CameraUrlBar> createState() => _CameraUrlBarState();
 }
