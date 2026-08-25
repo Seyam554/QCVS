@@ -66,6 +66,15 @@ String formatTimestamp(DateTime dt) {
   return '[$h:$m:$s]';
 }
 
+/// Validates a user-provided stream URL to prevent DOM-based XSS on Flutter Web.
+///
+/// Ensures the URL uses an explicit 'http' or 'https' scheme.
+bool isValidStreamUrl(String url) {
+  final uri = Uri.tryParse(url);
+  if (uri == null) return false;
+  return uri.scheme == 'http' || uri.scheme == 'https';
+}
+
 /// A small reusable "section label" widget used above each panel.
 class SectionLabel extends StatelessWidget {
   const SectionLabel(this.text, {super.key});

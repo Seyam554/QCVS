@@ -21,6 +21,7 @@ import 'dart:ui_web' as ui_web;
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
+import '../../core/utils.dart';
 
 /// Web-specific MJPEG stream viewer.
 ///
@@ -64,8 +65,9 @@ class _MjpegViewState extends State<MjpegView> {
     ui_web.platformViewRegistry.registerViewFactory(
       _viewType,
       (int viewId) {
+        final safeUrl = isValidStreamUrl(widget.streamUrl) ? widget.streamUrl : '';
         final img = html.ImageElement()
-          ..src = widget.streamUrl
+          ..src = safeUrl
           ..style.width = '100%'
           ..style.height = '100%'
           ..style.objectFit = 'cover'
