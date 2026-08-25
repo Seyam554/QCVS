@@ -57,6 +57,14 @@ class GlassPanel extends StatelessWidget {
   }
 }
 
+/// Validates a stream URL to ensure it uses a safe scheme (http or https).
+/// Prevents DOM-based XSS when used in web views or HTML elements.
+bool isValidStreamUrl(String url) {
+  final uri = Uri.tryParse(url);
+  if (uri == null) return false;
+  return uri.scheme == 'http' || uri.scheme == 'https';
+}
+
 /// Formats a [DateTime] into the terminal-log timestamp format
 /// used in the bottom event panel: `[HH:MM:SS]`.
 String formatTimestamp(DateTime dt) {
