@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import '../../core/theme.dart';
+import '../../core/utils.dart';
 
 /// IO-specific MJPEG stream viewer (Desktop / Mobile).
 ///
@@ -62,9 +63,30 @@ class _MjpegViewState extends State<MjpegView> {
   /// Opens an HTTP GET request to the MJPEG endpoint and
   /// parses individual JPEG frames from the multipart stream.
   Future<void> _connectToStream() async {
+    if (!isValidStreamUrl(widget.streamUrl)) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _error = 'Invalid or insecure stream URL';
+        });
+      }
+      return;
+    }
+
     try {
       _client = http.Client();
-      final request = http.Request('GET', Uri.parse(widget.streamUrl));
+      final uri = Uri.tryParse(widget.streamUrl);
+      if (uri == null) {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+            _error = 'Invalid URL format';
+          });
+        }
+        return;
+      }
+
+      final request = http.Request('GET', uri);
       final response = await _client!.send(request);
 
       if (response.statusCode != 200) {
