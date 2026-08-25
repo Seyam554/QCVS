@@ -57,6 +57,16 @@ class GlassPanel extends StatelessWidget {
   }
 }
 
+/// Validates that a user-provided URL string is safe to use.
+/// Returns true if it parses cleanly, is absolute, and uses HTTP/HTTPS.
+bool isValidStreamUrl(String url) {
+  final uri = Uri.tryParse(url);
+  if (uri == null) return false;
+  if (!uri.isAbsolute) return false;
+  if (uri.scheme != 'http' && uri.scheme != 'https') return false;
+  return true;
+}
+
 /// Formats a [DateTime] into the terminal-log timestamp format
 /// used in the bottom event panel: `[HH:MM:SS]`.
 String formatTimestamp(DateTime dt) {
