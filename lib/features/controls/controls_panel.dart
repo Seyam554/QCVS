@@ -69,18 +69,7 @@ class _DPad extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           // Background circle
-          Container(
-            width: 180,
-            height: 180,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.background.withAlpha(120),
-              border: Border.all(
-                color: AppColors.primary.withAlpha(30),
-                width: 1.5,
-              ),
-            ),
-          ),
+          const _DPadBackground(),
 
           // Up
           Positioned(
@@ -120,29 +109,7 @@ class _DPad extends StatelessWidget {
           ),
 
           // Center indicator dot
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.surface,
-              border: Border.all(
-                color: AppColors.primary.withAlpha(60),
-                width: 1.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withAlpha(30),
-                  blurRadius: 8,
-                ),
-              ],
-            ),
-            child: Icon(
-              Icons.open_with_rounded,
-              size: 14,
-              color: AppColors.primary,
-            ),
-          ),
+          const _DPadCenterIndicator(),
         ],
       ),
     );
@@ -152,6 +119,57 @@ class _DPad extends StatelessWidget {
   /// command to the robot's motor controller.
   void _onDPad(String direction) {
     debugPrint('[CONTROLS] D-Pad pressed: $direction');
+  }
+}
+
+class _DPadBackground extends StatelessWidget {
+  const _DPadBackground();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 180,
+      height: 180,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: AppColors.background.withAlpha(120),
+        border: Border.all(
+          color: AppColors.primary.withAlpha(30),
+          width: 1.5,
+        ),
+      ),
+    );
+  }
+}
+
+class _DPadCenterIndicator extends StatelessWidget {
+  const _DPadCenterIndicator();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 32,
+      height: 32,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: AppColors.surface,
+        border: Border.all(
+          color: AppColors.primary.withAlpha(60),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withAlpha(30),
+            blurRadius: 8,
+          ),
+        ],
+      ),
+      child: Icon(
+        Icons.open_with_rounded,
+        size: 14,
+        color: AppColors.primary,
+      ),
+    );
   }
 }
 
