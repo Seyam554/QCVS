@@ -10,6 +10,7 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants.dart';
+import '../../core/utils.dart';
 
 // ================================================================
 // YOLO OVERLAY TOGGLE
@@ -59,7 +60,7 @@ class CameraStreamUrlNotifier extends StateNotifier<String> {
   /// Update the stream URL to a new value.
   void setUrl(String url) {
     final trimmed = url.trim();
-    if (trimmed.isNotEmpty && trimmed != state) {
+    if (trimmed.isNotEmpty && trimmed != state && isValidStreamUrl(trimmed)) {
       state = trimmed;
     }
   }
