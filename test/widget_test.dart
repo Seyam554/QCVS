@@ -3,6 +3,7 @@
 // Verifies the app bootstraps correctly and renders the
 // dashboard title text.
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,6 +11,11 @@ import 'package:flutter_application_1/main.dart';
 
 void main() {
   testWidgets('Dashboard renders title', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     // Build our app wrapped in ProviderScope and trigger a frame.
     await tester.pumpWidget(
       const ProviderScope(child: VisionApp()),
