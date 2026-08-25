@@ -4,12 +4,17 @@
 // dashboard title text.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:flutter_application_1/main.dart';
 
 void main() {
   testWidgets('Dashboard renders title', (WidgetTester tester) async {
+    // Emulate a larger screen to prevent RenderFlex overflows.
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1.0;
+
     // Build our app wrapped in ProviderScope and trigger a frame.
     await tester.pumpWidget(
       const ProviderScope(child: VisionApp()),

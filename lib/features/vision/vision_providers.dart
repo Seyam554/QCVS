@@ -59,6 +59,12 @@ class CameraStreamUrlNotifier extends StateNotifier<String> {
   /// Update the stream URL to a new value.
   void setUrl(String url) {
     final trimmed = url.trim();
+
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+      return;
+    }
+
     if (trimmed.isNotEmpty && trimmed != state) {
       state = trimmed;
     }
